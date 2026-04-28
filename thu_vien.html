@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Library — Quản Lý Thư Viện</title>
+<style>
+/* ══════════════════════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════════════════════ */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;
+  --border:#30363d;--blue:#58a6ff;--blue2:#1f6feb;
+  --green:#3fb950;--green2:#238636;
+  --red:#f85149;--red2:#6e2020;
+  --yellow:#d29922;--purple:#bc8cff;
+  --text:#c9d1d9;--muted:#8b949e;
+  --radius:8px;--shadow:0 4px 24px rgba(0,0,0,.4);
+}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+button{cursor:pointer;font-family:inherit;transition:.15s}
+input,select,textarea{font-family:inherit;background:var(--bg3);border:1px solid var(--border);
+  color:var(--text);border-radius:var(--radius);padding:8px 12px;width:100%;font-size:14px}
+input:focus,select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(88,166,255,.15)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;margin-top:12px}
+h2{font-size:18px;font-weight:600;margin-bottom:16px;color:var(--text)}
+h3{font-size:15px;font-weight:600;color:var(--blue);margin-bottom:12px}
+
+/* ══════════════════════════════════════════════════════
+   LAYOUT
+══════════════════════════════════════════════════════ */
+#app{display:flex;height:100vh;overflow:hidden}
+#sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;flex-shrink:0}
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* ══════════════════════════════════════════════════════
+   SIDEBAR
+══════════════════════════════════════════════════════ */
+.sb-logo{padding:20px 16px 12px;border-bottom:1px solid var(--border)}
+.sb-logo h1{font-size:17px;color:var(--blue);display:flex;align-items:center;gap:8px}
+.sb-user{padding:10px 16px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--border)}
+.sb-user b{color:var(--text)}
+.sb-nav{flex:1;padding:8px 0;overflow-y:auto}
+.nav-group{padding:6px 16px 2px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;font-size:14px;
+  color:var(--muted);cursor:pointer;border-left:3px solid transparent;transition:.15s}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:rgba(88,166,255,.1);color:var(--blue);border-left-color:var(--blue)}
+.nav-item .icon{font-size:16px;width:20px;text-align:center}
+.sb-bottom{padding:12px;border-top:1px solid var(--border)}
+.btn-logout{width:100%;padding:8px;background:transparent;border:1px solid var(--border);
+  color:var(--muted);border-radius:var(--radius);font-size:13px}
+.btn-logout:hover{border-color:var(--red);color:var(--red)}
+
+/* ══════════════════════════════════════════════════════
+   TOPBAR
+══════════════════════════════════════════════════════ */
+#topbar{padding:14px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;background:var(--bg2);flex-shrink:0}
+#topbar h2{margin:0;font-size:16px}
+.search-bar{display:flex;gap:8px;align-items:center}
+.search-bar input{width:220px;padding:7px 12px}
+.btn{padding:8px 14px;border:none;border-radius:var(--radius);font-size:13px;font-weight:500}
+.btn-primary{background:var(--blue2);color:#fff}
+.btn-primary:hover{background:#388bfd}
+.btn-success{background:var(--green2);color:#fff}
+.btn-success:hover{background:#2ea043}
+.btn-danger{background:#6e2020;color:var(--red);border:1px solid var(--red)}
+.btn-danger:hover{background:#8b2020}
+.btn-outline{background:transparent;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-icon{padding:5px 8px;background:transparent;border:1px solid var(--border);
+  border-radius:6px;color:var(--muted)}
+.btn-icon:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ══════════════════════════════════════════════════════
+   CONTENT
+══════════════════════════════════════════════════════ */
+#content{padding:24px;flex:1}
+
+/* ══════════════════════════════════════════════════════
+   CARDS & STATS
+══════════════════════════════════════════════════════ */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+.stat-card .val{font-size:28px;font-weight:700;margin-bottom:4px}
+.stat-card .lbl{font-size:12px;color:var(--muted)}
+.stat-card .ico{font-size:24px;float:right;margin-top:-4px}
+.blue .val{color:var(--blue)}
+.green .val{color:var(--green)}
+.yellow .val{color:var(--yellow)}
+.purple .val{color:var(--purple)}
+
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+
+/* ══════════════════════════════════════════════════════
+   TABLE
+══════════════════════════════════════════════════════ */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:var(--bg3);padding:10px 14px;text-align:left;font-size:12px;
+   color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em;
+   border-bottom:1px solid var(--border)}
+td{padding:10px 14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.03)}
+.actions{display:flex;gap:6px}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-green{background:rgba(63,185,80,.15);color:var(--green)}
+.badge-red{background:rgba(248,81,73,.15);color:var(--red)}
+.badge-yellow{background:rgba(210,153,34,.15);color:var(--yellow)}
+.badge-blue{background:rgba(88,166,255,.15);color:var(--blue)}
+
+/* ══════════════════════════════════════════════════════
+   MODAL
+══════════════════════════════════════════════════════ */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;
+  align-items:center;justify-content:center}
+.overlay.show{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:24px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto;
+  box-shadow:var(--shadow)}
+.modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.modal-header h3{margin:0;font-size:16px;color:var(--text)}
+.btn-close{background:none;border:none;color:var(--muted);font-size:20px;line-height:1}
+.btn-close:hover{color:var(--text)}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:20px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ══════════════════════════════════════════════════════
+   LOGIN PAGE
+══════════════════════════════════════════════════════ */
+#login-page{display:flex;align-items:center;justify-content:center;
+  min-height:100vh;background:var(--bg)}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;
+  padding:40px 36px;width:380px;box-shadow:var(--shadow)}
+.login-box h1{text-align:center;font-size:22px;color:var(--blue);margin-bottom:6px}
+.login-box p{text-align:center;color:var(--muted);font-size:13px;margin-bottom:28px}
+.login-box .btn-primary{width:100%;padding:11px;margin-top:20px;font-size:15px}
+.role-tabs{display:flex;gap:6px;margin-bottom:16px}
+.role-tab{flex:1;padding:8px;border:1px solid var(--border);background:var(--bg3);
+  color:var(--muted);border-radius:var(--radius);font-size:13px}
+.role-tab.active{border-color:var(--blue);background:rgba(88,166,255,.1);color:var(--blue)}
+.err-msg{color:var(--red);font-size:13px;text-align:center;margin-top:8px;display:none}
+
+/* ══════════════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════════════ */
+#toast{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast-item{padding:12px 18px;border-radius:var(--radius);font-size:14px;
+  box-shadow:var(--shadow);animation:slideIn .3s ease;max-width:320px}
+.toast-success{background:#1f4a2e;border:1px solid var(--green);color:var(--green)}
+.toast-error{background:#4a1f1f;border:1px solid var(--red);color:var(--red)}
+.toast-info{background:#1b2e4a;border:1px solid var(--blue);color:var(--blue)}
+@keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ══════════════════════════════════════════════════════
+   CHART (canvas)
+══════════════════════════════════════════════════════ */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+canvas{width:100%!important}
+.empty{text-align:center;padding:40px;color:var(--muted);font-size:14px}
+
+/* ══════════════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════════════ */
+@media(max-width:768px){
+  #sidebar{display:none}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════
+     LOGIN
+══════════════════════════════════════════════════════ -->
+<div id="login-page">
+  <div class="login-box">
+    <h1>📚 My Library</h1>
+    <p>Hệ thống Quản lý Thư viện</p>
+    <div class="role-tabs">
+      <button class="role-tab active" onclick="setRole('admin')">👑 Admin</button>
+      <button class="role-tab" onclick="setRole('librarian')">👩‍💼 Thủ thư</button>
+      <button class="role-tab" onclick="setRole('reader')">📖 Độc giả</button>
+    </div>
+    <label>Tên đăng nhập</label>
+    <input id="login-user" value="admin" placeholder="Nhập tên đăng nhập">
+    <label>Mật khẩu</label>
+    <input id="login-pass" type="password" value="123456" placeholder="Nhập mật khẩu"
+           onkeydown="if(event.key==='Enter')doLogin()">
+    <div id="login-hint" style="font-size:11px;color:var(--muted);margin-top:8px">
+      Demo: admin/123456 | librarian/123456 | reader/123456
+    </div>
+    <button class="btn btn-primary" onclick="doLogin()">Đăng nhập</button>
+    <div class="err-msg" id="login-err">Sai tên đăng nhập hoặc mật khẩu!</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════ -->
+<div id="app" style="display:none">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div class="sb-logo">
+      <h1>📚 My Library</h1>
+    </div>
+    <div class="sb-user">Xin chào, <b id="sb-name"></b><br>
+      <span id="sb-role" style="color:var(--blue);font-size:11px"></span>
+    </div>
+    <div class="sb-nav" id="sb-nav"></div>
+    <div class="sb-bottom">
+      <button class="btn-logout" onclick="doLogout()">🚪 Đăng xuất</button>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <h2 id="page-title">Dashboard</h2>
+      <div class="search-bar">
+        <input id="global-search" placeholder="🔍  Tìm kiếm nhanh..." oninput="globalSearch(this.value)" style="width:220px">
+        <button class="btn btn-primary" id="top-add-btn" style="display:none" onclick="topAddClick()">+ Thêm mới</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     MODAL OVERLAY
+══════════════════════════════════════════════════════ -->
+<div class="overlay" id="modal-overlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <h3 id="modal-title">Modal</h3>
+      <button class="btn-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ════════════════════════════════════════════════════════
+   DATA STORE
+════════════════════════════════════════════════════════ */
+const DB = {
+  users: [
+    {id:1,username:'admin',password:'123456',role:'admin',name:'Nguyễn Admin',email:'admin@lib.vn'},
+    {id:2,username:'librarian',password:'123456',role:'librarian',name:'Trần Thị Thủ Thư',email:'thuthu@lib.vn'},
+    {id:3,username:'reader',password:'123456',role:'reader',name:'Lê Văn Đọc',email:'doc@lib.vn',readerId:'DG001'},
+  ],
+  readers: [
+    {id:'DG001',name:'Lê Văn Đọc',dob:'2000-05-12',gender:'Nam',phone:'0901234567',email:'doc@lib.vn',address:'Hà Nội',type:'Sinh viên',status:'active'},
+    {id:'DG002',name:'Phạm Thị Mai',dob:'1998-03-22',gender:'Nữ',phone:'0912345678',email:'mai@gmail.com',address:'Hà Nội',type:'Giảng viên',status:'active'},
+    {id:'DG003',name:'Hoàng Minh Tuấn',dob:'2001-11-08',gender:'Nam',phone:'0923456789',email:'tuan@gmail.com',address:'Hà Nội',type:'Sinh viên',status:'active'},
+  ],
+  books: [
+    {id:'S001',title:'Lập trình Python',author:'Nguyễn Văn A',publisher:'NXB KHKT',year:2022,genre:'Công nghệ',lang:'Tiếng Việt',quantity:5,available:3,location:'A1-01',isbn:'978-1234567890'},
+    {id:'S002',title:'Cấu trúc dữ liệu & Giải thuật',author:'Trần Thị B',publisher:'NXB GD',year:2021,genre:'Công nghệ',lang:'Tiếng Việt',quantity:8,available:6,location:'A1-02',isbn:'978-0987654321'},
+    {id:'S003',title:'Machine Learning cơ bản',author:'Vũ Hữu Tiệp',publisher:'NXB KHKT',year:2023,genre:'Công nghệ',lang:'Tiếng Việt',quantity:4,available:2,location:'A2-01',isbn:'978-1122334455'},
+    {id:'S004',title:'Kỹ năng lãnh đạo',author:'John Maxwell',publisher:'NXB TN',year:2020,genre:'Kỹ năng sống',lang:'Tiếng Việt',quantity:6,available:6,location:'B1-01',isbn:'978-5566778899'},
+    {id:'S005',title:'Clean Code',author:'Robert Martin',publisher:'Prentice Hall',year:2008,genre:'Công nghệ',lang:'Tiếng Anh',quantity:3,available:1,location:'A1-03',isbn:'978-0132350884'},
+  ],
+  loans: [
+    {id:'PM001',readerId:'DG001',readerName:'Lê Văn Đọc',bookId:'S001',bookTitle:'Lập trình Python',loanDate:'2025-03-01',dueDate:'2025-03-22',returnDate:null,status:'borrowing',fine:0},
+    {id:'PM002',readerId:'DG002',readerName:'Phạm Thị Mai',bookId:'S003',bookTitle:'Machine Learning cơ bản',loanDate:'2025-02-15',dueDate:'2025-03-07',returnDate:null,status:'overdue',fine:50000},
+    {id:'PM003',readerId:'DG003',readerName:'Hoàng Minh Tuấn',bookId:'S005',bookTitle:'Clean Code',loanDate:'2025-03-10',dueDate:'2025-03-31',returnDate:null,status:'borrowing',fine:0},
+  ],
+  nextId: {reader:4,book:6,loan:4},
+};
+
+/* ════════════════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════════════════ */
+let currentUser = null;
+let currentRole = 'admin';
+let currentPage = 'dashboard';
+
+function setRole(r){
+  currentRole=r;
+  document.querySelectorAll('.role-tab').forEach((t,i)=>{
+    t.classList.toggle('active',['admin','librarian','reader'][i]===r);
+  });
+  const map={admin:'admin',librarian:'librarian',reader:'reader'};
+  document.getElementById('login-user').value=map[r];
+}
+
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim();
+  const p=document.getElementById('login-pass').value;
+  const user=DB.users.find(x=>x.username===u&&x.password===p);
+  if(!user){document.getElementById('login-err').style.display='block';return;}
+  currentUser=user;
+  document.getElementById('login-err').style.display='none';
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('app').style.display='flex';
+  document.getElementById('sb-name').textContent=user.name;
+  const roleLabel={admin:'👑 Quản trị viên',librarian:'👩‍💼 Thủ thư',reader:'📖 Độc giả'};
+  document.getElementById('sb-role').textContent=roleLabel[user.role];
+  buildNav();
+  navigate('dashboard');
+}
+
+function doLogout(){
+  currentUser=null;
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-page').style.display='flex';
+}
+
+/* ════════════════════════════════════════════════════════
+   NAVIGATION
+════════════════════════════════════════════════════════ */
+const NAVS = {
+  admin:[
+    {id:'dashboard',icon:'📊',label:'Dashboard'},
+    {id:'users',icon:'👥',label:'Quản lý tài khoản'},
+    {id:'readers',icon:'🪪',label:'Quản lý độc giả'},
+    {id:'books',icon:'📚',label:'Quản lý sách'},
+    {id:'loans',icon:'📋',label:'Quản lý mượn/trả'},
+    {id:'reports',icon:'📈',label:'Thống kê báo cáo'},
+    {id:'profile',icon:'⚙️',label:'Tài khoản'},
+  ],
+  librarian:[
+    {id:'dashboard',icon:'📊',label:'Dashboard'},
+    {id:'readers',icon:'🪪',label:'Quản lý độc giả'},
+    {id:'books',icon:'📚',label:'Quản lý sách'},
+    {id:'loans',icon:'📋',label:'Quản lý mượn/trả'},
+    {id:'reports',icon:'📈',label:'Thống kê báo cáo'},
+    {id:'profile',icon:'⚙️',label:'Tài khoản'},
+  ],
+  reader:[
+    {id:'dashboard',icon:'📊',label:'Trang chủ'},
+    {id:'books',icon:'📚',label:'Tìm kiếm sách'},
+    {id:'my-loans',icon:'📋',label:'Sách đang mượn'},
+    {id:'profile',icon:'⚙️',label:'Tài khoản'},
+  ],
+};
+
+function buildNav(){
+  const nav=document.getElementById('sb-nav');
+  const items=NAVS[currentUser.role]||[];
+  nav.innerHTML=items.map(n=>`
+    <div class="nav-item" id="nav-${n.id}" onclick="navigate('${n.id}')">
+      <span class="icon">${n.icon}</span>${n.label}
+    </div>`).join('');
+}
+
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll('.nav-item').forEach(el=>el.classList.remove('active'));
+  const el=document.getElementById('nav-'+page);
+  if(el)el.classList.add('active');
+  document.getElementById('global-search').value='';
+  const titles={dashboard:'Dashboard',users:'Quản lý tài khoản',readers:'Quản lý độc giả',
+    books:'Quản lý sách',loans:'Quản lý mượn / trả sách',reports:'Thống kê báo cáo',
+    profile:'Tài khoản của tôi','my-loans':'Sách đang mượn'};
+  document.getElementById('page-title').textContent=titles[page]||page;
+
+  const addPages=['readers','books','loans','users'];
+  const addBtn=document.getElementById('top-add-btn');
+  if(addPages.includes(page)&&currentUser.role!=='reader'){
+    addBtn.style.display='';
+    addBtn.textContent={readers:'+ Thêm độc giả',books:'+ Thêm sách',
+      loans:'+ Lập phiếu mượn',users:'+ Thêm tài khoản'}[page];
+  } else { addBtn.style.display='none'; }
+
+  const renders={dashboard:renderDashboard,users:renderUsers,readers:renderReaders,
+    books:renderBooks,loans:renderLoans,reports:renderReports,profile:renderProfile,
+    'my-loans':renderMyLoans};
+  if(renders[page])renders[page]();
+}
+
+function topAddClick(){
+  const map={readers:()=>openReaderModal(),books:()=>openBookModal(),
+    loans:()=>openLoanModal(),users:()=>openUserModal()};
+  if(map[currentPage])map[currentPage]();
+}
+
+/* ════════════════════════════════════════════════════════
+   DASHBOARD
+════════════════════════════════════════════════════════ */
+function renderDashboard(){
+  const overdue=DB.loans.filter(l=>l.status==='overdue').length;
+  const borrowing=DB.loans.filter(l=>l.status==='borrowing').length;
+  const isReader=currentUser.role==='reader';
+  let html='';
+
+  if(isReader){
+    const myLoans=DB.loans.filter(l=>l.readerId===currentUser.readerId);
+    const myOverdue=myLoans.filter(l=>l.status==='overdue').length;
+    html=`
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card blue"><div class="ico">📚</div>
+        <div class="val">${DB.books.length}</div><div class="lbl">Tổng sách thư viện</div></div>
+      <div class="stat-card green"><div class="ico">📋</div>
+        <div class="val">${myLoans.length}</div><div class="lbl">Sách đang mượn</div></div>
+      <div class="stat-card ${myOverdue?'yellow':'green'}"><div class="ico">⏰</div>
+        <div class="val">${myOverdue}</div><div class="lbl">Sách quá hạn</div></div>
+    </div>
+    <div class="card"><h3>📋 Sách đang mượn của tôi</h3>
+      ${myLoans.length?`<div class="table-wrap"><table>
+        <tr><th>Mã phiếu</th><th>Tên sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Trạng thái</th></tr>
+        ${myLoans.map(l=>`<tr>
+          <td>${l.id}</td><td>${l.bookTitle}</td><td>${l.loanDate}</td><td>${l.dueDate}</td>
+          <td>${statusBadge(l.status)}</td></tr>`).join('')}
+      </table></div>`:'<div class="empty">📭 Chưa có sách nào đang mượn</div>'}
+    </div>`;
+  } else {
+    html=`
+    <div class="stats-grid">
+      <div class="stat-card blue"><div class="ico">📚</div>
+        <div class="val">${DB.books.length}</div><div class="lbl">Tổng đầu sách</div></div>
+      <div class="stat-card green"><div class="ico">🪪</div>
+        <div class="val">${DB.readers.length}</div><div class="lbl">Tổng độc giả</div></div>
+      <div class="stat-card purple"><div class="ico">📋</div>
+        <div class="val">${borrowing}</div><div class="lbl">Đang mượn</div></div>
+      <div class="stat-card yellow"><div class="ico">⚠️</div>
+        <div class="val">${overdue}</div><div class="lbl">Quá hạn</div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div class="card"><h3>📋 Phiếu mượn gần đây</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Mã PM</th><th>Độc giả</th><th>Sách</th><th>Trạng thái</th></tr>
+          ${DB.loans.slice(0,5).map(l=>`<tr>
+            <td>${l.id}</td><td>${l.readerName}</td>
+            <td style="max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.bookTitle}</td>
+            <td>${statusBadge(l.status)}</td></tr>`).join('')}
+        </table></div>
+      </div>
+      <div class="card"><h3>📚 Sách sắp hết</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Tên sách</th><th>Còn lại</th><th>Tổng</th></tr>
+          ${DB.books.filter(b=>b.available<3).map(b=>`<tr>
+            <td>${b.title}</td>
+            <td><span class="badge ${b.available===0?'badge-red':'badge-yellow'}">${b.available}</span></td>
+            <td>${b.quantity}</td></tr>`).join('')}
+        </table></div>
+      </div>
+    </div>`;
+  }
+  document.getElementById('content').innerHTML=html;
+}
+
+/* ════════════════════════════════════════════════════════
+   READERS
+════════════════════════════════════════════════════════ */
+function renderReaders(data){
+  const rows=data||DB.readers;
+  document.getElementById('content').innerHTML=`
+  <div class="table-wrap">
+  <table>
+    <tr><th>Mã DG</th><th>Họ tên</th><th>Giới tính</th><th>Ngày sinh</th><th>SĐT</th><th>Loại</th><th>Trạng thái</th><th>Thao tác</th></tr>
+    ${rows.length?rows.map(r=>`<tr>
+      <td><b>${r.id}</b></td><td>${r.name}</td><td>${r.gender}</td><td>${r.dob}</td>
+      <td>${r.phone}</td>
+      <td><span class="badge badge-blue">${r.type}</span></td>
+      <td><span class="badge ${r.status==='active'?'badge-green':'badge-red'}">${r.status==='active'?'Hoạt động':'Khóa'}</span></td>
+      <td><div class="actions">
+        <button class="btn-icon btn-sm" onclick="openReaderModal('${r.id}')">✏️</button>
+        <button class="btn-icon btn-sm" onclick="deleteReader('${r.id}')">🗑️</button>
+        <button class="btn-icon btn-sm" onclick="printCard('${r.id}')">🖨️</button>
+      </div></td></tr>`).join('')
+    :'<tr><td colspan="8" class="empty">Không có dữ liệu</td></tr>'}
+  </table></div>`;
+}
+
+function openReaderModal(id){
+  const r=id?DB.readers.find(x=>x.id===id):null;
+  showModal(r?'Sửa độc giả':'Thêm độc giả',`
+    <div class="form-row">
+      <div><label>Mã độc giả</label>
+        <input id="f-rid" value="${r?r.id:'DG00'+DB.nextId.reader}" ${r?'readonly':''}></div>
+      <div><label>Loại độc giả</label>
+        <select id="f-rtype">
+          ${['Sinh viên','Giảng viên','Cán bộ','Khách'].map(t=>`<option ${r&&r.type===t?'selected':''}>${t}</option>`).join('')}
+        </select></div>
+    </div>
+    <label>Họ và tên</label><input id="f-rname" value="${r?r.name:''}">
+    <div class="form-row">
+      <div><label>Ngày sinh</label><input id="f-rdob" type="date" value="${r?r.dob:''}"></div>
+      <div><label>Giới tính</label>
+        <select id="f-rgender">
+          <option ${r&&r.gender==='Nam'?'selected':''}>Nam</option>
+          <option ${r&&r.gender==='Nữ'?'selected':''}>Nữ</option>
+        </select></div>
+    </div>
+    <div class="form-row">
+      <div><label>Số điện thoại</label><input id="f-rphone" value="${r?r.phone:''}"></div>
+      <div><label>Email</label><input id="f-remail" value="${r?r.email:''}"></div>
+    </div>
+    <label>Địa chỉ</label><input id="f-raddr" value="${r?r.address:''}">
+  `,[
+    {label:'Hủy',cls:'btn-outline',action:closeModal},
+    {label:r?'Lưu thay đổi':'Thêm độc giả',cls:'btn-success',action:()=>saveReader(id)},
+  ]);
+}
+
+function saveReader(id){
+  const obj={
+    id:document.getElementById('f-rid').value,
+    name:document.getElementById('f-rname').value,
+    dob:document.getElementById('f-rdob').value,
+    gender:document.getElementById('f-rgender').value,
+    phone:document.getElementById('f-rphone').value,
+    email:document.getElementById('f-remail').value,
+    address:document.getElementById('f-raddr').value,
+    type:document.getElementById('f-rtype').value,
+    status:'active',
+  };
+  if(!obj.name){toast('Vui lòng nhập họ tên!','error');return;}
+  if(id){const i=DB.readers.findIndex(x=>x.id===id);DB.readers[i]=obj;}
+  else{DB.readers.push(obj);DB.nextId.reader++;}
+  closeModal();toast(id?'Cập nhật độc giả thành công!':'Thêm độc giả thành công!');
+  renderReaders();
+}
+
+function deleteReader(id){
+  if(!confirm('Xóa độc giả này?'))return;
+  const i=DB.readers.findIndex(x=>x.id===id);
+  DB.readers.splice(i,1);
+  toast('Đã xóa độc giả','info');renderReaders();
+}
+
+function printCard(id){
+  const r=DB.readers.find(x=>x.id===id);
+  toast(`🖨️ Đang in thẻ thành viên cho ${r.name}...`,'info');
+}
+
+/* ════════════════════════════════════════════════════════
+   BOOKS
+════════════════════════════════════════════════════════ */
+function renderBooks(data){
+  const rows=data||DB.books;
+  const isReader=currentUser.role==='reader';
+  document.getElementById('content').innerHTML=`
+  <div class="table-wrap"><table>
+    <tr><th>Mã sách</th><th>Tên sách</th><th>Tác giả</th><th>Thể loại</th><th>Ngôn ngữ</th>
+        <th>Tổng</th><th>Còn lại</th><th>Vị trí</th>${isReader?'':'<th>Thao tác</th>'}</tr>
+    ${rows.length?rows.map(b=>`<tr>
+      <td><b>${b.id}</b></td>
+      <td>${b.title}</td><td>${b.author}</td>
+      <td><span class="badge badge-blue">${b.genre}</span></td>
+      <td>${b.lang}</td><td>${b.quantity}</td>
+      <td><span class="badge ${b.available===0?'badge-red':b.available<3?'badge-yellow':'badge-green'}">${b.available}</span></td>
+      <td>${b.location}</td>
+      ${isReader?'':
+      `<td><div class="actions">
+        <button class="btn-icon btn-sm" onclick="openBookModal('${b.id}')">✏️</button>
+        <button class="btn-icon btn-sm" onclick="deleteBook('${b.id}')">🗑️</button>
+      </div></td>`}
+    </tr>`).join('')
+    :'<tr><td colspan="9" class="empty">Không tìm thấy sách nào</td></tr>'}
+  </table></div>`;
+}
+
+function openBookModal(id){
+  const b=id?DB.books.find(x=>x.id===id):null;
+  showModal(b?'Sửa thông tin sách':'Thêm sách mới',`
+    <div class="form-row">
+      <div><label>Mã sách</label>
+        <input id="f-bid" value="${b?b.id:'S00'+DB.nextId.book}" ${b?'readonly':''}></div>
+      <div><label>ISBN</label><input id="f-bisbn" value="${b?b.isbn:''}"></div>
+    </div>
+    <label>Tên sách</label><input id="f-btitle" value="${b?b.title:''}">
+    <div class="form-row">
+      <div><label>Tác giả</label><input id="f-bauthor" value="${b?b.author:''}"></div>
+      <div><label>Nhà xuất bản</label><input id="f-bpub" value="${b?b.publisher:''}"></div>
+    </div>
+    <div class="form-row">
+      <div><label>Năm xuất bản</label><input id="f-byear" type="number" value="${b?b.year:''}"></div>
+      <div><label>Thể loại</label>
+        <select id="f-bgenre">
+          ${['Công nghệ','Kỹ năng sống','Văn học','Khoa học','Lịch sử','Ngoại ngữ','Khác'].map(g=>
+            `<option ${b&&b.genre===g?'selected':''}>${g}</option>`).join('')}
+        </select></div>
+    </div>
+    <div class="form-row">
+      <div><label>Ngôn ngữ</label>
+        <select id="f-blang">
+          ${['Tiếng Việt','Tiếng Anh','Tiếng Pháp','Khác'].map(l=>
+            `<option ${b&&b.lang===l?'selected':''}>${l}</option>`).join('')}
+        </select></div>
+      <div><label>Số lượng</label><input id="f-bqty" type="number" min="1" value="${b?b.quantity:1}"></div>
+    </div>
+    <label>Vị trí lưu</label><input id="f-bloc" value="${b?b.location:''}" placeholder="VD: A1-01">
+  `,[
+    {label:'Hủy',cls:'btn-outline',action:closeModal},
+    {label:b?'Lưu thay đổi':'Thêm sách',cls:'btn-success',action:()=>saveBook(id)},
+  ]);
+}
+
+function saveBook(id){
+  const qty=parseInt(document.getElementById('f-bqty').value)||1;
+  const obj={
+    id:document.getElementById('f-bid').value,
+    title:document.getElementById('f-btitle').value,
+    author:document.getElementById('f-bauthor').value,
+    publisher:document.getElementById('f-bpub').value,
+    year:parseInt(document.getElementById('f-byear').value)||2024,
+    genre:document.getElementById('f-bgenre').value,
+    lang:document.getElementById('f-blang').value,
+    isbn:document.getElementById('f-bisbn').value,
+    quantity:qty,available:id?(DB.books.find(x=>x.id===id).available):qty,
+    location:document.getElementById('f-bloc').value,
+  };
+  if(!obj.title){toast('Vui lòng nhập tên sách!','error');return;}
+  if(id){const i=DB.books.findIndex(x=>x.id===id);DB.books[i]=obj;}
+  else{DB.books.push(obj);DB.nextId.book++;}
+  closeModal();toast(id?'Cập nhật sách thành công!':'Thêm sách thành công!');
+  renderBooks();
+}
+
+function deleteBook(id){
+  if(!confirm('Xóa sách này?'))return;
+  DB.books.splice(DB.books.findIndex(x=>x.id===id),1);
+  toast('Đã xóa sách','info');renderBooks();
+}
+
+/* ════════════════════════════════════════════════════════
+   LOANS
+════════════════════════════════════════════════════════ */
+function statusBadge(s){
+  const m={borrowing:['badge-blue','Đang mượn'],overdue:['badge-red','Quá hạn'],
+    returned:['badge-green','Đã trả']};
+  const [cls,lbl]=m[s]||['badge-blue',s];
+  return `<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function renderLoans(data){
+  const rows=data||DB.loans;
+  document.getElementById('content').innerHTML=`
+  <div class="table-wrap"><table>
+    <tr><th>Mã PM</th><th>Độc giả</th><th>Tên sách</th><th>Ngày mượn</th>
+        <th>Hạn trả</th><th>Trạng thái</th><th>Phạt</th><th>Thao tác</th></tr>
+    ${rows.length?rows.map(l=>`<tr>
+      <td><b>${l.id}</b></td><td>${l.readerName}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.bookTitle}</td>
+      <td>${l.loanDate}</td><td>${l.dueDate}</td>
+      <td>${statusBadge(l.status)}</td>
+      <td>${l.fine?`<span class="badge badge-red">${l.fine.toLocaleString()}đ</span>`:'-'}</td>
+      <td><div class="actions">
+        <button class="btn-icon btn-sm" onclick="openLoanModal('${l.id}')">✏️</button>
+        <button class="btn-icon btn-sm" onclick="returnBook('${l.id}')">↩️ Trả</button>
+        <button class="btn-icon btn-sm" onclick="printLoan('${l.id}')">🖨️</button>
+      </div></td></tr>`).join('')
+    :'<tr><td colspan="8" class="empty">Không có phiếu mượn nào</td></tr>'}
+  </table></div>`;
+}
+
+function openLoanModal(id){
+  const l=id?DB.loans.find(x=>x.id===id):null;
+  showModal(l?'Sửa phiếu mượn':'Lập phiếu mượn mới',`
+    <div class="form-row">
+      <div><label>Mã phiếu mượn</label>
+        <input id="f-lid" value="${l?l.id:'PM00'+DB.nextId.loan}" readonly></div>
+      <div><label>Ngày mượn</label>
+        <input id="f-ldate" type="date" value="${l?l.loanDate:new Date().toISOString().slice(0,10)}"></div>
+    </div>
+    <label>Mã độc giả</label>
+    <select id="f-lreader">
+      ${DB.readers.map(r=>`<option value="${r.id}" ${l&&l.readerId===r.id?'selected':''}>${r.id} — ${r.name}</option>`).join('')}
+    </select>
+    <label>Sách mượn</label>
+    <select id="f-lbook">
+      ${DB.books.filter(b=>b.available>0||(l&&b.id===l.bookId)).map(b=>
+        `<option value="${b.id}" ${l&&l.bookId===b.id?'selected':''}>${b.id} — ${b.title} (còn ${b.available})</option>`).join('')}
+    </select>
+    <label>Số ngày mượn</label>
+    <input id="f-ldays" type="number" min="1" max="90" value="${l?Math.round((new Date(l.dueDate)-new Date(l.loanDate))/86400000):21}">
+  `,[
+    {label:'Hủy',cls:'btn-outline',action:closeModal},
+    {label:l?'Lưu thay đổi':'Lập phiếu mượn',cls:'btn-success',action:()=>saveLoan(id)},
+  ]);
+}
+
+function saveLoan(id){
+  const readerId=document.getElementById('f-lreader').value;
+  const bookId=document.getElementById('f-lbook').value;
+  const loanDate=document.getElementById('f-ldate').value;
+  const days=parseInt(document.getElementById('f-ldays').value)||21;
+  const reader=DB.readers.find(x=>x.id===readerId);
+  const book=DB.books.find(x=>x.id===bookId);
+  const due=new Date(loanDate);due.setDate(due.getDate()+days);
+  const dueDate=due.toISOString().slice(0,10);
+  const obj={
+    id:id||'PM00'+DB.nextId.loan,
+    readerId,readerName:reader.name,bookId,bookTitle:book.title,
+    loanDate,dueDate,returnDate:null,status:'borrowing',fine:0,
+  };
+  if(id){DB.loans[DB.loans.findIndex(x=>x.id===id)]=obj;}
+  else{
+    if(book.available<=0){toast('Sách đã hết!','error');return;}
+    book.available--;
+    DB.loans.push(obj);DB.nextId.loan++;
+  }
+  closeModal();toast(id?'Cập nhật phiếu mượn thành công!':'Lập phiếu mượn thành công!');
+  renderLoans();
+}
+
+function returnBook(id){
+  if(!confirm('Xác nhận trả sách và xóa phiếu mượn?'))return;
+  const i=DB.loans.findIndex(x=>x.id===id);
+  const l=DB.loans[i];
+  const book=DB.books.find(x=>x.id===l.bookId);
+  if(book)book.available++;
+  DB.loans.splice(i,1);
+  toast('Trả sách thành công!');renderLoans();
+}
+
+function printLoan(id){
+  const l=DB.loans.find(x=>x.id===id);
+  toast(`🖨️ Đang in phiếu mượn ${l.id}...`,'info');
+}
+
+function renderMyLoans(){
+  const myLoans=DB.loans.filter(l=>l.readerId===currentUser.readerId);
+  document.getElementById('content').innerHTML=`
+  <div class="table-wrap"><table>
+    <tr><th>Mã phiếu</th><th>Tên sách</th><th>Ngày mượn</th><th>Hạn trả</th><th>Trạng thái</th><th>Tiền phạt</th></tr>
+    ${myLoans.length?myLoans.map(l=>`<tr>
+      <td>${l.id}</td><td>${l.bookTitle}</td><td>${l.loanDate}</td><td>${l.dueDate}</td>
+      <td>${statusBadge(l.status)}</td>
+      <td>${l.fine?l.fine.toLocaleString()+'đ':'-'}</td></tr>`).join('')
+    :'<tr><td colspan="6" class="empty">📭 Bạn chưa có phiếu mượn nào</td></tr>'}
+  </table></div>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   USERS (Admin only)
+════════════════════════════════════════════════════════ */
+function renderUsers(){
+  document.getElementById('content').innerHTML=`
+  <div class="table-wrap"><table>
+    <tr><th>ID</th><th>Tên đăng nhập</th><th>Họ tên</th><th>Email</th><th>Quyền</th><th>Thao tác</th></tr>
+    ${DB.users.map(u=>`<tr>
+      <td>${u.id}</td><td><b>${u.username}</b></td><td>${u.name}</td><td>${u.email}</td>
+      <td><span class="badge ${u.role==='admin'?'badge-red':u.role==='librarian'?'badge-yellow':'badge-blue'}">
+        ${{admin:'👑 Admin',librarian:'Thủ thư',reader:'Độc giả'}[u.role]}</span></td>
+      <td><div class="actions">
+        <button class="btn-icon btn-sm" onclick="openUserModal(${u.id})">✏️</button>
+        ${u.id!==currentUser.id?`<button class="btn-icon btn-sm" onclick="deleteUser(${u.id})">🗑️</button>`:''}
+      </div></td></tr>`).join('')}
+  </table></div>`;
+}
+
+function openUserModal(id){
+  const u=id?DB.users.find(x=>x.id===id):null;
+  showModal(u?'Sửa tài khoản':'Thêm tài khoản',`
+    <label>Tên đăng nhập</label><input id="f-uuser" value="${u?u.username:''}" ${u?'readonly':''}>
+    <label>Họ và tên</label><input id="f-uname" value="${u?u.name:''}">
+    <label>Email</label><input id="f-uemail" type="email" value="${u?u.email:''}">
+    <label>Phân quyền</label>
+    <select id="f-urole">
+      ${['admin','librarian','reader'].map(r=>
+        `<option value="${r}" ${u&&u.role===r?'selected':''}>${{admin:'👑 Admin',librarian:'Thủ thư',reader:'Độc giả'}[r]}</option>`).join('')}
+    </select>
+    ${!u?`<label>Mật khẩu</label><input id="f-upass" type="password" placeholder="Nhập mật khẩu">`:
+          `<label>Mật khẩu mới (để trống nếu không đổi)</label><input id="f-upass" type="password">`}
+  `,[
+    {label:'Hủy',cls:'btn-outline',action:closeModal},
+    {label:u?'Lưu':'Thêm tài khoản',cls:'btn-success',action:()=>saveUser(id)},
+  ]);
+}
+
+function saveUser(id){
+  const obj={
+    username:document.getElementById('f-uuser').value,
+    name:document.getElementById('f-uname').value,
+    email:document.getElementById('f-uemail').value,
+    role:document.getElementById('f-urole').value,
+    password:document.getElementById('f-upass').value||'123456',
+  };
+  if(!obj.name){toast('Vui lòng nhập họ tên!','error');return;}
+  if(id){const i=DB.users.findIndex(x=>x.id===id);
+    DB.users[i]={...DB.users[i],...obj,password:obj.password||DB.users[i].password};}
+  else{DB.users.push({id:DB.users.length+1,...obj});}
+  closeModal();toast('Lưu tài khoản thành công!');renderUsers();
+}
+
+function deleteUser(id){
+  if(!confirm('Xóa tài khoản này?'))return;
+  DB.users.splice(DB.users.findIndex(x=>x.id===id),1);
+  toast('Đã xóa tài khoản','info');renderUsers();
+}
+
+/* ════════════════════════════════════════════════════════
+   REPORTS
+════════════════════════════════════════════════════════ */
+function renderReports(){
+  const genres={};
+  DB.books.forEach(b=>{genres[b.genre]=(genres[b.genre]||0)+b.quantity;});
+  const totalLoaned=DB.books.reduce((a,b)=>a+(b.quantity-b.available),0);
+  const overdue=DB.loans.filter(l=>l.status==='overdue').length;
+
+  document.getElementById('content').innerHTML=`
+  <div class="stats-grid">
+    <div class="stat-card blue"><div class="ico">📚</div>
+      <div class="val">${DB.books.reduce((a,b)=>a+b.quantity,0)}</div>
+      <div class="lbl">Tổng số sách</div></div>
+    <div class="stat-card green"><div class="ico">🪪</div>
+      <div class="val">${DB.readers.length}</div>
+      <div class="lbl">Tổng độc giả</div></div>
+    <div class="stat-card purple"><div class="ico">📋</div>
+      <div class="val">${totalLoaned}</div>
+      <div class="lbl">Đang được mượn</div></div>
+    <div class="stat-card yellow"><div class="ico">⚠️</div>
+      <div class="val">${overdue}</div>
+      <div class="lbl">Quá hạn</div></div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="card">
+      <h3>📊 Sách theo thể loại</h3>
+      <canvas id="chart-genre" height="200"></canvas>
+    </div>
+    <div class="card">
+      <h3>📋 Tình trạng mượn sách</h3>
+      <canvas id="chart-loan" height="200"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">📄 Sách được mượn nhiều nhất</h3>
+      <button class="btn btn-outline btn-sm" onclick="toast('🖨️ Đang in báo cáo...','info')">🖨️ In báo cáo</button>
+    </div>
+    <div class="table-wrap"><table>
+      <tr><th>Mã sách</th><th>Tên sách</th><th>Thể loại</th><th>Tổng</th><th>Còn lại</th><th>Đã mượn</th></tr>
+      ${DB.books.sort((a,b)=>(b.quantity-b.available)-(a.quantity-a.available)).map(b=>`<tr>
+        <td>${b.id}</td><td>${b.title}</td>
+        <td><span class="badge badge-blue">${b.genre}</span></td>
+        <td>${b.quantity}</td>
+        <td><span class="badge ${b.available===0?'badge-red':'badge-green'}">${b.available}</span></td>
+        <td><b>${b.quantity-b.available}</b></td></tr>`).join('')}
+    </table></div>
+  </div>`;
+
+  // Bar chart - thể loại
+  setTimeout(()=>{
+    const gc=document.getElementById('chart-genre');
+    if(!gc)return;
+    const ctx=gc.getContext('2d');
+    const labels=Object.keys(genres);
+    const vals=Object.values(genres);
+    const colors=['#58a6ff','#3fb950','#d29922','#bc8cff','#f85149','#79c0ff'];
+    const W=gc.offsetWidth||400,H=200;
+    gc.width=W;gc.height=H;
+    const pad=40,barW=(W-pad*2)/labels.length*0.6;
+    const maxV=Math.max(...vals)||1;
+    ctx.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg3').trim()||'#21262d';
+    ctx.fillRect(0,0,W,H);
+    labels.forEach((l,i)=>{
+      const x=pad+(W-pad*2)/labels.length*i+(W-pad*2)/labels.length*0.2;
+      const barH=(vals[i]/maxV)*(H-60);
+      const y=H-30-barH;
+      ctx.fillStyle=colors[i%colors.length];
+      ctx.beginPath();ctx.roundRect(x,y,barW,barH,4);ctx.fill();
+      ctx.fillStyle='#8b949e';ctx.font='11px Arial';ctx.textAlign='center';
+      ctx.fillText(l.substring(0,6),x+barW/2,H-10);
+      ctx.fillStyle='#c9d1d9';
+      ctx.fillText(vals[i],x+barW/2,y-5);
+    });
+
+    // Pie chart - tình trạng
+    const pc=document.getElementById('chart-loan');
+    const ctx2=pc.getContext('2d');
+    const W2=pc.offsetWidth||400,H2=200;
+    pc.width=W2;pc.height=H2;
+    const borrowing=DB.loans.filter(l=>l.status==='borrowing').length;
+    const overdue2=DB.loans.filter(l=>l.status==='overdue').length;
+    const available2=DB.books.reduce((a,b)=>a+b.available,0);
+    const pieData=[
+      {label:'Có sẵn',val:available2,color:'#3fb950'},
+      {label:'Đang mượn',val:borrowing,color:'#58a6ff'},
+      {label:'Quá hạn',val:overdue2,color:'#f85149'},
+    ];
+    const total=pieData.reduce((a,d)=>a+d.val,0)||1;
+    const cx=H2/2+10,cy=H2/2,r=H2/2-20;
+    let angle=-Math.PI/2;
+    ctx2.fillStyle='#21262d';ctx2.fillRect(0,0,W2,H2);
+    pieData.forEach(d=>{
+      const slice=(d.val/total)*Math.PI*2;
+      ctx2.beginPath();ctx2.moveTo(cx,cy);
+      ctx2.arc(cx,cy,r,angle,angle+slice);
+      ctx2.fillStyle=d.color;ctx2.fill();
+      angle+=slice;
+    });
+    // Legend
+    pieData.forEach((d,i)=>{
+      const lx=H2+20,ly=40+i*28;
+      ctx2.fillStyle=d.color;ctx2.fillRect(lx,ly-10,14,14);
+      ctx2.fillStyle='#c9d1d9';ctx2.font='13px Arial';ctx2.textAlign='left';
+      ctx2.fillText(`${d.label} (${d.val})`,lx+20,ly+2);
+    });
+  },50);
+}
+
+/* ════════════════════════════════════════════════════════
+   PROFILE
+════════════════════════════════════════════════════════ */
+function renderProfile(){
+  const u=currentUser;
+  document.getElementById('content').innerHTML=`
+  <div style="max-width:520px">
+  <div class="card">
+    <h3>👤 Thông tin tài khoản</h3>
+    <label>Họ và tên</label><input id="p-name" value="${u.name}">
+    <label>Email</label><input id="p-email" type="email" value="${u.email}">
+    <label>Tên đăng nhập</label><input value="${u.username}" readonly>
+    <label>Phân quyền</label><input value="${{admin:'👑 Admin',librarian:'Thủ thư',reader:'📖 Độc giả'}[u.role]}" readonly>
+    <div style="margin-top:16px">
+      <button class="btn btn-success" onclick="saveProfile()">💾 Lưu thay đổi</button>
+    </div>
+  </div>
+  <div class="card" style="margin-top:0">
+    <h3>🔑 Đổi mật khẩu</h3>
+    <label>Mật khẩu cũ</label><input id="p-old" type="password">
+    <label>Mật khẩu mới</label><input id="p-new" type="password">
+    <label>Xác nhận mật khẩu mới</label><input id="p-confirm" type="password">
+    <div style="margin-top:16px">
+      <button class="btn btn-primary" onclick="changePassword()">🔑 Đổi mật khẩu</button>
+    </div>
+  </div>
+  </div>`;
+}
+
+function saveProfile(){
+  currentUser.name=document.getElementById('p-name').value;
+  currentUser.email=document.getElementById('p-email').value;
+  document.getElementById('sb-name').textContent=currentUser.name;
+  toast('Cập nhật thông tin thành công!');
+}
+
+function changePassword(){
+  const old=document.getElementById('p-old').value;
+  const nw=document.getElementById('p-new').value;
+  const cf=document.getElementById('p-confirm').value;
+  if(old!==currentUser.password){toast('Mật khẩu cũ không đúng!','error');return;}
+  if(nw!==cf){toast('Xác nhận mật khẩu không khớp!','error');return;}
+  if(nw.length<6){toast('Mật khẩu phải ít nhất 6 ký tự!','error');return;}
+  currentUser.password=nw;
+  toast('Đổi mật khẩu thành công!');
+  document.getElementById('p-old').value='';
+  document.getElementById('p-new').value='';
+  document.getElementById('p-confirm').value='';
+}
+
+/* ════════════════════════════════════════════════════════
+   SEARCH
+════════════════════════════════════════════════════════ */
+function globalSearch(q){
+  if(!q.trim()){navigate(currentPage);return;}
+  q=q.toLowerCase();
+  if(currentPage==='readers'){
+    renderReaders(DB.readers.filter(r=>
+      r.name.toLowerCase().includes(q)||r.id.toLowerCase().includes(q)||r.phone.includes(q)));
+  } else if(currentPage==='books'){
+    renderBooks(DB.books.filter(b=>
+      b.title.toLowerCase().includes(q)||b.id.toLowerCase().includes(q)||
+      b.author.toLowerCase().includes(q)||b.genre.toLowerCase().includes(q)));
+  } else if(currentPage==='loans'){
+    renderLoans(DB.loans.filter(l=>
+      l.id.toLowerCase().includes(q)||l.readerName.toLowerCase().includes(q)||
+      l.bookTitle.toLowerCase().includes(q)));
+  }
+}
+
+/* ════════════════════════════════════════════════════════
+   MODAL
+════════════════════════════════════════════════════════ */
+function showModal(title,body,btns){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=body;
+  document.getElementById('modal-footer').innerHTML=btns.map((b,i)=>
+    `<button class="btn ${b.cls}" id="mbtn-${i}">${b.label}</button>`).join('');
+  btns.forEach((b,i)=>document.getElementById('mbtn-'+i).onclick=b.action);
+  document.getElementById('modal-overlay').classList.add('show');
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('show');}
+
+/* ════════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════════ */
+function toast(msg,type='success'){
+  const el=document.createElement('div');
+  el.className=`toast-item toast-${type}`;
+  el.textContent=msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(()=>el.remove(),3500);
+}
+</script>
+
+<!-- API Service Script -->
+<script src="api-service.js"></script>
+
+<!-- Application Integration Script -->
+<script src="app.js"></script>
+
+</body>
+</html>
+
+
+
+
+/* DELETE /api/loans/:id — Trả sách */
+router.delete('/:id', ...libOrAdmin, (req, res) => {
+    const loan = db.prepare('SELECT * FROM loans WHERE id=?').get(req.params.id);
+    if (!loan) return res.status(404).json({ error: 'Không tìm thấy phiếu' });
+
+    // Tính tiền phạt nếu quá hạn
+    const today   = new Date().toISOString().slice(0,10);
+    const overdue = today > loan.due_date;          // So sánh ngày hôm nay với hạn trả
+    const days    = overdue
+        ? Math.ceil((new Date(today) - new Date(loan.due_date)) / 86400000)  // Số ngày trễ
+        : 0;
+    const fine = days * 5000;    // 5.000đ × số ngày quá hạn
+
+    // Transaction: cập nhật phiếu + tăng available sách
+    const doReturn = db.transaction(() => {
+        db.prepare(`
+            UPDATE loans SET status='returned', return_date=?, fine=? WHERE id=?
+        `).run(today, fine, req.params.id);
+        db.prepare('UPDATE books SET available = available + 1 WHERE id=?').run(loan.book_id);
+    });
+    doReturn();
+
+    res.json({
+        message: 'Trả sách thành công',
+        fine,
+        fine_msg: fine
+            ? `Tiền phạt: ${fine.toLocaleString('vi-VN')}đ (${days} ngày quá hạn)`
+            : 'Không phạt'
+    });
+});
+
+
+//công thức tính
+Hôm nay: 2025-04-20
+Hạn trả: 2025-04-15
+          ↓
+Số ngày trễ = (20/4 - 15/4) = 5 ngày
+Tiền phạt   = 5 × 5.000đ   = 25.000đ
+//công thức tính số ngày
+(new Date(today) - new Date(due_date)) / 86400000 (chuyển từ ngày sang giây)
+

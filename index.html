@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📚 Library Management System - Documentation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --bg2: #161b22;
+      --bg3: #21262d;
+      --border: #30363d;
+      --blue: #58a6ff;
+      --green: #3fb950;
+      --purple: #bc8cff;
+      --text: #c9d1d9;
+      --muted: #8b949e;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+    .header {
+      text-align: center;
+      margin-bottom: 60px;
+      padding: 40px;
+      background: linear-gradient(135deg, var(--bg2) 0%, var(--bg3) 100%);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .header h1 {
+      font-size: 48px;
+      margin-bottom: 16px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .header p {
+      font-size: 16px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+    .buttons {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .btn-primary {
+      background: var(--blue);
+      color: var(--bg);
+    }
+    .btn-primary:hover {
+      background: #79c0ff;
+      transform: translateY(-2px);
+    }
+    .btn-success {
+      background: var(--green);
+      color: var(--bg);
+    }
+    .btn-success:hover {
+      background: #56d364;
+      transform: translateY(-2px);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      transition: all 0.2s;
+    }
+    .card:hover {
+      border-color: var(--blue);
+      background: var(--bg3);
+      transform: translateY(-4px);
+    }
+    .card h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 16px;
+    }
+    .card-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-link:hover {
+      text-decoration: underline;
+    }
+    .section {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      margin-bottom: 24px;
+    }
+    .section h2 {
+      font-size: 24px;
+      margin-bottom: 24px;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step {
+      background: var(--bg3);
+      border-left: 4px solid var(--blue);
+      padding: 16px;
+      margin-bottom: 16px;
+      border-radius: 4px;
+    }
+    .step h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+      color: var(--text);
+      font-weight: 600;
+    }
+    .step p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .code-block {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 12px;
+      margin: 12px 0;
+      overflow-x: auto;
+      font-family: 'Courier New', monospace;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .status-active {
+      background: rgba(63, 185, 80, 0.15);
+      color: var(--green);
+    }
+    .status-info {
+      background: rgba(88, 166, 255, 0.15);
+      color: var(--blue);
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin: 24px 0;
+    }
+    .feature {
+      background: var(--bg3);
+      padding: 16px;
+      border-radius: 6px;
+      border-left: 3px solid var(--green);
+    }
+    .feature strong {
+      color: var(--text);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .feature span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer {
+      text-align: center;
+      padding: 40px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer a {
+      color: var(--blue);
+      text-decoration: none;
+    }
+    .footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <h1>📚 Library Management System</h1>
+      <p>Hệ thống Quản lý Thư viện hoàn chỉnh - Node.js + Express + HTML/CSS/JavaScript</p>
+      <div class="buttons">
+        <a href="thu_vien.html" class="btn btn-success">🚀 Mở Ứng Dụng</a>
+        <a href="QUICK_START.md" class="btn btn-primary">⚡ Quick Start</a>
+      </div>
+      <span class="status status-active">✅ Ready to Deploy</span>
+    </div>
+
+    <!-- Quick Navigation -->
+    <div class="grid">
+      <div class="card">
+        <h2>🎯 Bắt Đầu Nhanh</h2>
+        <p>Hướng dẫn chi tiết để chạy ứng dụng trong 5 phút</p>
+        <a href="QUICK_START.md" class="card-link">Xem Quick Start →</a>
+      </div>
+      <div class="card">
+        <h2>📚 API Reference</h2>
+        <p>Tài liệu chi tiết tất cả API endpoints</p>
+        <a href="API_DOCUMENTATION.md" class="card-link">Xem API Docs →</a>
+      </div>
+      <div class="card">
+        <h2>🛠️ Dev Guide</h2>
+        <p>Hướng dẫn phát triển, debug, và troubleshooting</p>
+        <a href="DEVELOPMENT_GUIDE.md" class="card-link">Xem Dev Guide →</a>
+      </div>
+      <div class="card">
+        <h2>📖 README</h2>
+        <p>Giới thiệu tổng quan và tài liệu chính</p>
+        <a href="README.md" class="card-link">Xem README →</a>
+      </div>
+    </div>
+
+    <!-- Quick Start Section -->
+    <div class="section">
+      <h2>⚡ Bắt Đầu Trong 3 Bước</h2>
+      
+      <div class="step">
+        <h3>Bước 1: Cài đặt Dependencies</h3>
+        <p>Chạy lệnh sau trong PowerShell/CMD:</p>
+        <div class="code-block">npm install</div>
+      </div>
+
+      <div class="step">
+        <h3>Bước 2: Chạy Backend Server</h3>
+        <p>Khởi động server Node.js:</p>
+        <div class="code-block">npm start</div>
+        <p style="margin-top: 8px; color: var(--green);">✅ Server sẽ chạy trên http://localhost:3000</p>
+      </div>
+
+      <div class="step">
+        <h3>Bước 3: Mở Frontend</h3>
+        <p>Truy cập web trên trình duyệt:</p>
+        <div class="code-block">http://localhost:3000/thu_vien.html</div>
+        <p style="margin-top: 8px;">Đăng nhập với: <strong>admin / 123456</strong></p>
+      </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="section">
+      <h2>✨ Tính Năng Chính</h2>
+      <div class="features">
+        <div class="feature">
+          <strong>🔐 Xác thực</strong>
+          <span>Login với 3 roles: Admin, Librarian, Reader</span>
+        </div>
+        <div class="feature">
+          <strong>📚 Quản lý Sách</strong>
+          <span>CRUD sách, tìm kiếm, thống kê</span>
+        </div>
+        <div class="feature">
+          <strong>🪪 Quản lý Độc giả</strong>
+          <span>Quản lý hồ sơ, thông tin liên hệ</span>
+        </div>
+        <div class="feature">
+          <strong>📋 Mượn/Trả</strong>
+          <span>Lập phiếu, tính tiền phạt, thống kê</span>
+        </div>
+        <div class="feature">
+          <strong>📊 Dashboard</strong>
+          <span>Thống kê toàn hệ thống, biểu đồ</span>
+        </div>
+        <div class="feature">
+          <strong>🔄 API RESTful</strong>
+          <span>Backend Express hoàn chỉnh</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architecture Section -->
+    <div class="section">
+      <h2>🏗️ Kiến Trúc Hệ Thống</h2>
+      <div class="code-block">Frontend (HTML/CSS/JS)
+    ↓
+Bridge Layer (api-service.js, app.js)
+    ↓
+Backend API (Express.js)
+    ↓
+Database (File-based JSON)
+</div>
+
+      <div style="margin-top: 24px;">
+        <h3 style="color: var(--blue); margin-bottom: 16px;">📂 Cấu Trúc Tệp</h3>
+        <div class="code-block">
+📁 BTL CNPM/
+├── 📄 server.js              ← Backend Node.js Express
+├── 📄 thu_vien.html          ← Frontend Web UI  
+├── 📄 api-service.js         ← API Client Module
+├── 📄 app.js                 ← Integration Logic
+├── 📄 package.json           ← Dependencies
+├── 📁 data/                  ← Database (JSON files)
+├── 📚 Tài liệu:
+│   ├── README.md
+│   ├── QUICK_START.md
+│   ├── API_DOCUMENTATION.md
+│   └── DEVELOPMENT_GUIDE.md
+└── 🔧 Scripts:
+    ├── setup.bat
+    └── start.bat
+        </div>
+      </div>
+    </div>
+
+    <!-- Demo Accounts -->
+    <div class="section">
+      <h2>🔐 Tài Khoản Demo</h2>
+      <p style="margin-bottom: 24px; color: var(--muted);">Sử dụng các tài khoản này để test các chức năng khác nhau:</p>
+
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));">
+        <div class="card">
+          <h2 style="font-size: 18px;">👑 Admin</h2>
+          <div class="code-block" style="margin: 16px 0;">
+Username: admin
+Password: 123456
+          </div>
+          <p style="color: var(--muted); font-size: 13px;">Quyền truy cập: Tất cả chức năng, quản lý hệ thống</p>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size: 18px;">👩‍💼 Librarian</h2>
+          <div class="code-block" style="margin: 16px 0;">
+Username: librarian
+Password: 123456
+          </div>
+          <p style="color: var(--muted); font-size: 13px;">Quyền truy cập: Quản lý sách, độc giả, mượn/trả</p>
+        </div>
+
+        <div class="card">
+          <h2 style="font-size: 18px;">📖 Reader</h2>
+          <div class="code-block" style="margin: 16px 0;">
+Username: reader
+Password: 123456
+          </div>
+          <p style="color: var(--muted); font-size: 13px;">Quyền truy cập: Xem sách, lịch mượn cá nhân</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Technology Stack -->
+    <div class="section">
+      <h2>🛠️ Technology Stack</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <div class="feature">
+          <strong>Backend</strong>
+          <span>Node.js 24.14.1</span>
+        </div>
+        <div class="feature">
+          <strong>Framework</strong>
+          <span>Express.js 4.18.2</span>
+        </div>
+        <div class="feature">
+          <strong>Database</strong>
+          <span>JSON Files</span>
+        </div>
+        <div class="feature">
+          <strong>Frontend</strong>
+          <span>HTML5 / CSS3 / JS (Vanilla)</span>
+        </div>
+        <div class="feature">
+          <strong>API</strong>
+          <span>RESTful + CORS</span>
+        </div>
+        <div class="feature">
+          <strong>Version</strong>
+          <span>1.0.0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- API Summary -->
+    <div class="section">
+      <h2>📡 API Endpoints Overview</h2>
+      <p style="margin-bottom: 24px; color: var(--muted);">Chi tiết đầy đủ tại <a href="API_DOCUMENTATION.md" style="color: var(--blue);">API_DOCUMENTATION.md</a></p>
+
+      <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+          <tr style="background: var(--bg3); border-bottom: 1px solid var(--border);">
+            <th style="padding: 12px; text-align: left; color: var(--blue);">Method</th>
+            <th style="padding: 12px; text-align: left; color: var(--blue);">Endpoint</th>
+            <th style="padding: 12px; text-align: left; color: var(--blue);">Mô Tả</th>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 12px;">POST</td>
+            <td style="padding: 12px; font-family: monospace; color: var(--green);">/api/auth/login</td>
+            <td style="padding: 12px;">Đăng nhập</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 12px;">GET</td>
+            <td style="padding: 12px; font-family: monospace; color: var(--blue);">/api/books</td>
+            <td style="padding: 12px;">Lấy danh sách sách</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 12px;">POST</td>
+            <td style="padding: 12px; font-family: monospace; color: var(--green);">/api/books</td>
+            <td style="padding: 12px;">Thêm sách mới</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 12px;">GET</td>
+            <td style="padding: 12px; font-family: monospace; color: var(--blue);">/api/readers</td>
+            <td style="padding: 12px;">Lấy danh sách độc giả</td>
+          </tr>
+          <tr style="border-bottom: 1px solid var(--border);">
+            <td style="padding: 12px;">GET</td>
+            <td style="padding: 12px; font-family: monospace; color: var(--blue);">/api/borrows</td>
+            <td style="padding: 12px;">Lấy danh sách phiếu mượn</td>
+          </tr>
+          <tr>
+            <td style="padding: 12px;">POST</td>
+            <td style="padding: 12px; font-family: monospace; color: var(--green);">/api/borrows</td>
+            <td style="padding: 12px;">Lập phiếu mượn mới</td>
+          </tr>
+        </table>
+      </div>
+      <p style="margin-top: 16px; text-align: center; color: var(--muted); font-size: 13px;">
+        <a href="API_DOCUMENTATION.md" style="color: var(--blue);">→ Xem đầy đủ tất cả endpoints</a>
+      </p>
+    </div>
+
+    <!-- Getting Help -->
+    <div class="section">
+      <h2>🆘 Cần Giúp Đỡ?</h2>
+      <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="card">
+          <h3 style="color: var(--blue); margin-bottom: 12px;">❓ Gặp Lỗi?</h3>
+          <p style="font-size: 13px;">Xem phần Troubleshooting trong <a href="DEVELOPMENT_GUIDE.md" style="color: var(--blue);">DEVELOPMENT_GUIDE.md</a></p>
+        </div>
+        <div class="card">
+          <h3 style="color: var(--blue); margin-bottom: 12px;">📚 Muốn Hiểu API?</h3>
+          <p style="font-size: 13px;">Đọc <a href="API_DOCUMENTATION.md" style="color: var(--blue);">API_DOCUMENTATION.md</a> để chi tiết request/response</p>
+        </div>
+        <div class="card">
+          <h3 style="color: var(--blue); margin-bottom: 12px;">🔧 Muốn Phát Triển?</h3>
+          <p style="font-size: 13px;">Xem <a href="DEVELOPMENT_GUIDE.md" style="color: var(--blue);">DEVELOPMENT_GUIDE.md</a> để hướng dẫn chi tiết</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <p>📚 <strong>Library Management System</strong> v1.0.0</p>
+      <p>Built with Node.js 24.14.1 | Express.js 4.18.2 | Vanilla JavaScript</p>
+      <p style="margin-top: 16px; color: var(--muted); font-size: 12px;">
+        Created for BTL CNPM | April 2024
+      </p>
+    </div>
+  </div>
+</body>
+</html>
